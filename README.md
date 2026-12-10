@@ -24,7 +24,7 @@ macshot freezes the screen, lets you select an area, window or display, and give
 
 ## Install
 
-Requires macOS 26 or later on Apple silicon. Build from source with the Command Line Tools (`xcode-select --install`). Xcode is not needed.
+Requires macOS 27.0 or later on Apple silicon. To build from source, use the Xcode 27 Command Line Tools or Xcode 27 or later, with Swift 6.4 or later and a macOS 27 SDK.
 
 ```fish
 git clone https://github.com/pgilad/macshot.git
@@ -100,7 +100,7 @@ See [PRIVACY.md](PRIVACY.md) for the details.
 
 ## About this fork
 
-This fork started from macshot 4.4.0-beta.6 by sw33tLie. It removes screen recording and the video editor, uploads to imgbb, Google Drive and S3, OCR translation, Sparkle auto-update, rich-text clipboard pins, WebP saving, translations of the app, and all third-party Swift packages. It requires macOS 26 and builds with SwiftPM. Its bundle ID is `com.giladpeleg.macshot`, so it does not share data or permissions with upstream macshot.
+This fork started from macshot 4.4.0-beta.6 by sw33tLie. It removes screen recording and the video editor, uploads to imgbb, Google Drive and S3, OCR translation, Sparkle auto-update, rich-text clipboard pins, WebP saving, translations of the app, and all third-party Swift packages. It builds with SwiftPM. Its bundle ID is `com.giladpeleg.macshot`, so it does not share data or permissions with upstream macshot.
 
 ## Development
 

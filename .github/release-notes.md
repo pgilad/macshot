@@ -1,6 +1,8 @@
 ## Install
 
-Requires macOS 26 or later on Apple silicon.
+Requires macOS 27.0 or later on Apple silicon.
+
+If your Mac uses macOS 26, use [macshot 5.2.1](https://github.com/pgilad/macshot/releases/tag/v5.2.1).
 
 1. Download `macshot-__VERSION__-arm64.zip` below. Open it and move **macshot** to **Applications**.
 2. Open macshot. macOS blocks the first start, because the app is not notarized. Go to **System Settings → Privacy & Security** and click **Open Anyway**.

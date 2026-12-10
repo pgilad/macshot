@@ -4,9 +4,9 @@ Native macOS screenshot and annotation tool. Swift + AppKit, built with SwiftPM 
 
 ## Project setup
 
-- **Language:** Swift 6.2 toolchain in the Swift 6 language mode, `defaultIsolation(MainActor.self)` and the upcoming features listed in `Package.swift`.
+- **Language:** Swift 6.4 or later in the Swift 6 language mode, `defaultIsolation(MainActor.self)` and the upcoming features listed in `Package.swift`. Use the Xcode 27 Command Line Tools or Xcode 27 or later with a macOS 27 SDK.
 - **UI:** AppKit. Every window is created in code. SwiftUI is used only by `BeautifyRenderer` for `MeshGradient` + `ImageRenderer`.
-- **Target:** macOS 26 and later, tested on 27. Do not add `#available` checks for older releases. A macOS 27 API needs `if #available(macOS 27, *)` inside `#if compiler(>=6.4)`: CI also builds with Xcode 26.6 (Swift 6.3, macOS 26 SDK), which does not have it. See `NSMenuItem.keepImageVisible()`.
+- **Target:** macOS 27.0 and later. Use macOS 27.0 APIs directly and guard APIs introduced in later releases with `#available`.
 - **Bundle ID:** `com.giladpeleg.macshot`.
 - **Sandbox:** on. Entitlements are in `Resources/macshot.entitlements`: user-selected files read-write, app-scope bookmarks, `network.client` for the update check only, and the `com.apple.axserver` mach-lookup exception for the Accessibility API. Nothing else in the app may make network requests.
 - **LSUIElement:** YES (menu bar app; switches to `.regular` while editor windows are open).
@@ -35,7 +35,7 @@ swift build             # debug build only
 - `.build/debug/macshot --check-update <version>` (debug builds) asks GitHub for the latest release as if `<version>` runs, and prints the result. It uses the network, so the self-test and CI do not run it.
 - `Tests/macshotTests/PerformanceTests.swift` runs only when `MACSHOT_PERF=1` is set, which `make perf` does. It prints the times and fails only on a large slowdown. Put the before and after numbers of a performance change in the commit message, not in a comment.
 - SwiftLint uses maccy's rules. Old code is excepted in two ways, explained in `.swiftlint.yml`: files over a size limit disable those rules in their first two lines, and `.swiftlint-baseline.json` lists the other old findings (mostly long lines). New code must pass. Do not add a file to either exception; split the code or fix the finding. When a file gets under a limit, remove the rule from its first lines.
-- CI (`.github/workflows/ci.yaml`) runs `make lint` (macOS 26 job), `make test`, `make self-test` and `make dist` on macOS 26 (Xcode 26.6) and macOS 27, with `-warnings-as-errors`: the build must have no compiler warnings. Actions are pinned to commits.
+- CI and releases use the macOS 27 runner with Xcode 27.2 and compile with `-warnings-as-errors`. CI runs `make lint`, `make test`, `make self-test` and `make dist`. The hosted runner skips the tests that require Vision's accurate OCR model. These tests run by default on a Mac. Actions are pinned to commits.
 
 ## Architecture
 
@@ -82,7 +82,7 @@ Sources/macshot/
 
 ### Capture
 
-- macOS 26 rect screenshots (`SCScreenshotManager.captureScreenshot(rect:)`) first; displays it misses are captured through an `SCContentFilter` with fresh shareable content. `CGWindowListCreateImage` is unavailable at this target; do not try to reach it.
+- Use rect screenshots (`SCScreenshotManager.captureScreenshot(rect:)`) first. Use an `SCContentFilter` with fresh shareable content for displays the first pass misses.
 - ScreenCaptureKit takes CoreGraphics display coordinates (top-left origin of the primary display); `NSScreen` frames are AppKit coordinates (bottom-left origin). Convert explicitly.
 - Window capture uses `SCContentFilter(desktopIndependentWindow:)`.
 - Scroll capture grabs frames with `SCScreenshotManager.captureImage` through a filter that excludes macshot's own windows, waits for two identical frames, measures the scroll offset with `VNTranslationalImageRegistrationRequest` and stitches incrementally with `ScrollStitcher`.
@@ -146,7 +146,7 @@ TextEditingCanvas                — coordinate transforms + annotation storage 
 
 ### Threading
 
-- Capture: displays one at a time (on macOS 26 `replayd` serializes concurrent screenshot requests and charges more per queued request).
+- Capture: process displays one at a time and show each overlay as soon as its capture is ready.
 - Scroll capture: async frame grabs; `isCapturing` serializes capture-and-compare.
 - OCR: Vision on a detached task, results to the main actor.
 - Update check: the GitHub request is `@concurrent`; `UpdateChecker.state` changes on the main actor and posts `UpdateChecker.didChange`.

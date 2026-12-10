@@ -1,4 +1,4 @@
-# macshot builds with the Command Line Tools only: `xcode-select --install`.
+# macshot builds with Xcode 27 or its Command Line Tools.
 # Common tasks: make install, make test, make self-test, make lint, make app.
 
 SWIFT ?= swift
@@ -24,7 +24,7 @@ build: ## Debug build
 	$(SWIFT) build $(SWIFT_FLAGS)
 
 app: ## Release build, bundled and signed, in build/macshot.app
-	$(CI_SIGN_ENV) APP_DIR=$(APP_DIR) SWIFT_FLAGS="$(SWIFT_FLAGS)" scripts/bundle.sh
+	$(CI_SIGN_ENV) APP_DIR="$(APP_DIR)" SWIFT="$(SWIFT)" SWIFT_FLAGS="$(SWIFT_FLAGS)" scripts/bundle.sh
 
 dist: app ## Release build zipped for download, with a SHA-256 file
 	rm -f "$(DIST_ZIP)" "$(DIST_ZIP).sha256"
@@ -47,10 +47,10 @@ lint-baseline: ## Record the current findings as the baseline. Only to remove fi
 	$(LINT_ENV) swiftlint lint --quiet --write-baseline .swiftlint-baseline.json || true
 
 self-test: build ## Editor, tools, text undo, save, history and Settings in real windows
-	.build/debug/macshot --self-test
+	bin_dir="$$($(SWIFT) build $(SWIFT_FLAGS) --show-bin-path)" && "$$bin_dir/macshot" --self-test
 
 snapshots: build ## Render the editor with sample annotations to PNG files in build/snapshots
-	.build/debug/macshot --render-snapshots build/snapshots
+	bin_dir="$$($(SWIFT) build $(SWIFT_FLAGS) --show-bin-path)" && "$$bin_dir/macshot" --render-snapshots build/snapshots
 
 readme-images: snapshots ## Update the README screenshots in docs/images
 	mkdir -p docs/images

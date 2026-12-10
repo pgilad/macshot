@@ -3,15 +3,8 @@ import Cocoa
 /// The privacy permissions that macshot asks for: their names in System Settings ›
 /// Privacy & Security, and links to their panes.
 enum Permissions {
-    /// macOS 27 renamed the Accessibility pane. `AXIsProcessTrusted` and the deep link did
-    /// not change.
-    static var accessibilityName: String {
-        if #available(macOS 27, *) {
-            "Device Control and Data Access"
-        } else {
-            "Accessibility"
-        }
-    }
+    /// The pane for the permission reported by `AXIsProcessTrusted`.
+    static let accessibilityName = "Device Control and Data Access"
 
     /// The title of the pane. Its row in the Privacy & Security list says "Screen Recording".
     static let screenRecordingName = "Screen & System Audio Recording"

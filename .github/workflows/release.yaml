@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   release:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 30
     # Holds the shared signing identity. Only v* tags can use it. See scripts/configure-release-signing.sh.
     environment: release
@@ -21,7 +21,7 @@ jobs:
       attestations: write # store the build provenance
     env:
       # A fixed Xcode, so a runner image update cannot change the compiler.
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       SWIFT_FLAGS: -Xswiftc -warnings-as-errors
     steps:
       # Pinned to a commit, not a movable tag.
@@ -40,6 +40,9 @@ jobs:
           fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
       - run: make test
+        env:
+          # Vision cannot compile its accurate text recognition model on this runner.
+          MACSHOT_SKIP_ACCURATE_OCR: '1'
       - run: make self-test
       - name: Import the signing certificate
         env:

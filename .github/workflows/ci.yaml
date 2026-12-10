@@ -10,11 +10,11 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 30
     env:
       # A fixed Xcode, so a runner image update cannot change the compiler.
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       # The build has no compiler warnings. Keep it that way.
       SWIFT_FLAGS: -Xswiftc -warnings-as-errors
     steps:
@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: swift --version
+      - run: sw_vers && swift --version
       # A fixed SwiftLint release, checked against its published SHA-256.
       - name: Install SwiftLint
         env:
@@ -36,29 +36,9 @@ jobs:
           echo "$RUNNER_TEMP/swiftlint" >> "$GITHUB_PATH"
       - run: make lint
       - run: make test
-      - run: make self-test
-      - run: make dist
-      # The app and the tests write errors to the unified log, not to the terminal.
-      - name: Show the app log
-        if: failure()
-        run: /usr/bin/log show --last 15m --style compact --info --predicate 'subsystem == "com.giladpeleg.macshot"'
-
-  # The same tests on macOS 27, built with the macOS 27 SDK. GitHub marks this image as a preview.
-  macos-27:
-    runs-on: xcode-27
-    timeout-minutes: 30
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
-      SWIFT_FLAGS: -Xswiftc -warnings-as-errors
-      # In this VM, Vision cannot compile its accurate text recognition model, so those
-      # OCR tests fail. The macOS 26 job and a Mac run them.
-      MACSHOT_SKIP_ACCURATE_OCR: '1'
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: sw_vers && swift --version
-      - run: make test
+        env:
+          # Vision cannot compile its accurate text recognition model on this runner.
+          MACSHOT_SKIP_ACCURATE_OCR: '1'
       - run: make self-test
       - run: make dist
       # The app and the tests write errors to the unified log, not to the terminal.

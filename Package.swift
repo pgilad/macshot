@@ -1,4 +1,4 @@
-// swift-tools-version: 6.2
+// swift-tools-version: 6.4
 import PackageDescription
 
 // The code compiles in the Swift 6 language mode. Every type is on the main
@@ -13,7 +13,7 @@ let swiftSettings: [SwiftSetting] = [
 
 let package = Package(
   name: "macshot",
-  platforms: [.macOS(.v26)],
+  platforms: [.macOS(.v27)],
   products: [
     .executable(name: "macshot", targets: ["macshot"])
   ],

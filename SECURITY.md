@@ -16,7 +16,7 @@ Only the latest commit on `main`.
 
 ## Design
 
-- App Sandbox on, with no network entitlement.
+- App Sandbox on. The app uses its outbound network entitlement for the GitHub release check.
 - Hardened runtime on every build (`scripts/bundle.sh`).
 - No third-party code.
 - The `macshot://` URL scheme is off by default and can only start an interactive capture or open Settings.

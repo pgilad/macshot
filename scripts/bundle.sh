@@ -4,11 +4,13 @@
 # Environment:
 #   MACSHOT_SIGN_IDENTITY  Override the shared local signing identity. See README for ad-hoc builds.
 #   APP_DIR                Output path. Default: build/macshot.app
+#   SWIFT                  Swift executable. Default: swift
 #   SWIFT_FLAGS            Extra flags for swift build, for example -Xswiftc -warnings-as-errors
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 APP_DIR=${APP_DIR:-build/macshot.app}
+SWIFT=${SWIFT:-swift}
 IDENTITY=${MACSHOT_SIGN_IDENTITY:-"Gilad Peleg Local Signing"}
 
 # Release keychains may not have user trust. codesign checks explicit overrides when signing.
@@ -26,10 +28,13 @@ if [ -n "$(git status --porcelain 2>/dev/null)" ]; then
 fi
 
 echo "==> Building macshot $VERSION ($BUILD, $COMMIT)"
+# Use the same build options to locate the binary that we package.
 # SWIFT_FLAGS holds several words, so it is not quoted.
-# shellcheck disable=SC2086
-swift build --configuration release --arch arm64 --product macshot ${SWIFT_FLAGS:-}
-BIN_DIR=$(swift build --configuration release --arch arm64 --show-bin-path)
+BUILD_ARGS=(--configuration release --arch arm64 --product macshot)
+# shellcheck disable=SC2206
+BUILD_ARGS+=(${SWIFT_FLAGS:-})
+"$SWIFT" build "${BUILD_ARGS[@]}"
+BIN_DIR=$("$SWIFT" build "${BUILD_ARGS[@]}" --show-bin-path)
 
 echo "==> Assembling $APP_DIR"
 rm -rf "$APP_DIR"

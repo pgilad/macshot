@@ -245,13 +245,9 @@ final class SelfTest {
     }
 
     private func checkMenuImageVisibility() {
-        #if compiler(>=6.4)
-        if #available(macOS 27, *) {
-            let item = NSMenuItem(title: "Thumbnail", action: nil, keyEquivalent: "")
-            item.keepImageVisible()
-            check(item.preferredImageVisibility == .visible, "capture thumbnails stay visible in macOS 27 menus")
-        }
-        #endif
+        let item = NSMenuItem(title: "Thumbnail", action: nil, keyEquivalent: "")
+        item.keepImageVisible()
+        check(item.preferredImageVisibility == .visible, "capture thumbnails stay visible in macOS 27 menus")
     }
 
     // MARK: - Helpers
