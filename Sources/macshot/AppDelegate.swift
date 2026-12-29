@@ -746,8 +746,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// The app that was active before the overlay appeared — re-activated on dismiss.
     /// The app that was active before macshot showed its overlay.
     private var previousApp: NSRunningApplication?
-    /// Set after the first Accessibility request of this launch
-    /// (see `requestAccessibilityPermission(reason:)`).
+    /// Set after the first permission request of this launch
+    /// (see `requestAccessibilityPermission(reason:for:)`).
     private var didPromptForAccessibility = false
 
     /// Titled macshot windows (editors, preferences, etc.) that were
@@ -1916,24 +1916,22 @@ extension AppDelegate: OverlayWindowControllerDelegate {
         }
     }
 
-    /// Asks for Accessibility with one dialog. The first request of a launch shows the
+    /// Asks for `Permissions.accessibilityName` with one dialog. The first request of a launch shows the
     /// system prompt, which adds macshot to the list in System Settings and can open it.
     /// Later requests show macshot's alert, which says why macshot needs the permission.
     /// Before, each request showed both dialogs.
-    /// `reason` completes "macshot needs the Accessibility permission …".
-    private func requestAccessibilityPermission(reason: String) {
+    /// `reason` completes "macshot needs the … permission …".
+    private func requestAccessibilityPermission(reason: String, for app: NSRunningApplication? = nil) {
         guard didPromptForAccessibility else {
             didPromptForAccessibility = true
-            // The value of kAXTrustedCheckOptionPrompt. The imported C global is
-            // mutable shared state to Swift 6.
-            let opts = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
-            AXIsProcessTrustedWithOptions(opts)
+            Permissions.canControl(app, prompt: true)
             return
         }
         let name = Permissions.accessibilityName
         let alert = NSAlert()
         alert.messageText = "Permission Required"
-        alert.informativeText = "macshot needs the \(name) permission \(reason). In System Settings › Privacy & Security › \(name), turn on macshot, then try again."
+        alert.informativeText = "macshot needs the \(name) permission \(reason). "
+            + "In System Settings › Privacy & Security › \(name), allow macshot, then try again."
         alert.alertStyle = .warning
         alert.addButton(withTitle: "Open Settings")
         alert.addButton(withTitle: "Cancel")
@@ -1999,7 +1997,7 @@ extension AppDelegate: OverlayWindowControllerDelegate {
     func overlayDidRequestCancelScrollCapture(_ controller: OverlayWindowController) {
         // Esc cancels scroll capture: tear down WITHOUT delivering an image
         // (cancelSession never fires onSessionDone), so nothing is saved, copied,
-        // or added to history. Mirrors the Accessibility-denied teardown block.
+        // or added to history. Mirrors the permission-denied teardown block.
         let captureController = scrollCaptureController
         scrollCaptureController = nil
         // Detach callbacks first so even an already-in-flight initial capture
@@ -2024,9 +2022,10 @@ extension AppDelegate: OverlayWindowControllerDelegate {
     func overlayDidRequestToggleAutoScroll(_ controller: OverlayWindowController) {
         guard let scc = scrollCaptureController else { return }
 
-        // If turning on, check Accessibility permission first
+        // If turning on, check the permission for the app under the selection first
         if !scc.autoScrollActive {
-            if !AXIsProcessTrusted() {
+            let app = scc.targetApp
+            if !Permissions.canControl(app) {
                 // Cancel session without delivering a result, then dismiss overlays
                 scc.cancelSession()
                 scrollCaptureController = nil
@@ -2036,7 +2035,7 @@ extension AppDelegate: OverlayWindowControllerDelegate {
                 scrollCaptureOverlayController = nil
                 dismissOverlays()
 
-                requestAccessibilityPermission(reason: "to auto-scroll other apps")
+                requestAccessibilityPermission(reason: "to auto-scroll \(app?.localizedName ?? "other apps")", for: app)
                 return
             }
         }

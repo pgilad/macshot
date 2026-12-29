@@ -10,7 +10,7 @@ Native macOS screenshot and annotation tool. Swift + AppKit, built with SwiftPM 
 - **Bundle ID:** `com.giladpeleg.macshot`.
 - **Sandbox:** on. Entitlements are in `Resources/macshot.entitlements`: user-selected files read-write, app-scope bookmarks, `network.client` for the update check only, and the `com.apple.axserver` mach-lookup exception for the Accessibility API. Nothing else in the app may make network requests.
 - **LSUIElement:** YES (menu bar app; switches to `.regular` while editor windows are open).
-- **Permissions:** Screen Recording. Accessibility only for scroll capture auto-scroll and element snapping.
+- **Permissions:** Screen Recording. System & App Protection Override (`AXIsProcessTrusted`) only for scroll capture auto-scroll and element snapping. The user can allow only some apps, so check the target app with `Permissions.canControl`.
 - **Dependencies:** none. Apple frameworks only: AppKit, ScreenCaptureKit, Vision, CoreImage, ImageIO, Carbon (hotkeys), ServiceManagement (launch at login).
 
 ## Build, run and test

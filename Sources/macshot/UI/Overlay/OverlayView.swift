@@ -771,7 +771,7 @@ class OverlayView: NSView {
         window?.ignoresMouseEvents = true
 
         // Suppress mouse-moved events via CGEvent tap so hover effects in the
-        // target app don't break stitch detection. Requires Accessibility permission
+        // target app don't break stitch detection. Requires the same permission as auto-scroll
         // (checked before entering scroll capture mode).
         if AXIsProcessTrusted() {
             let tap = CGEvent.tapCreate(

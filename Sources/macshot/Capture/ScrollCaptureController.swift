@@ -192,7 +192,7 @@ final class ScrollCaptureController {
         emitPreview()
         onStripAdded?(stripCount)
 
-        if autoScrollEnabled {
+        if autoScrollEnabled && Permissions.canControl(targetApp) {
             startAutoScroll()
         } else {
             startManualScrollMonitors()
@@ -310,9 +310,13 @@ final class ScrollCaptureController {
         }
     }
 
+    /// The app that gets the scroll events.
+    var targetApp: NSRunningApplication? {
+        targetAppPID == 0 ? nil : NSRunningApplication(processIdentifier: targetAppPID)
+    }
+
     private func activateTargetApp() {
-        guard targetAppPID != 0 else { return }
-        NSRunningApplication(processIdentifier: targetAppPID)?.activate(options: [])
+        targetApp?.activate(options: [])
     }
 
     // MARK: - Frame capture via ScreenCaptureKit

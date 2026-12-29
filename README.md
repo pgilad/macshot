@@ -33,7 +33,7 @@ scripts/create-signing-identity.sh /path/to/gilad-peleg-local-signing.p12
 make install            # build, sign, copy to /Applications and start
 ```
 
-Import the shared `Gilad Peleg Local Signing` identity from your 1Password backup on each build Mac. Keychain asks for the backup password. `make signing-identity` checks that the identity is valid; it does not create another key. Reusing the identity keeps the app's signing identity stable across rebuilds. On first start, grant **Screen Recording** (in System Settings: **Screen & System Audio Recording**). Scroll capture's auto-scroll and element snapping also ask for **Accessibility** (on macOS 27: **Device Control and Data Access**).
+Import the shared `Gilad Peleg Local Signing` identity from your 1Password backup on each build Mac. Keychain asks for the backup password. `make signing-identity` checks that the identity is valid; it does not create another key. Reusing the identity keeps the app's signing identity stable across rebuilds. On first start, grant **Screen Recording** (in System Settings: **Screen & System Audio Recording**). Scroll capture's auto-scroll and element snapping also ask for **System & App Protection Override**. If you allow only some apps, both work only in those apps.
 
 Local builds require this identity by default. To use another identity, set `MACSHOT_SIGN_IDENTITY`. For an ad-hoc build, run `env MACSHOT_SIGN_IDENTITY=- make app`; CI uses this option explicitly.
 

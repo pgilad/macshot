@@ -17,7 +17,7 @@
 	<key>com.apple.security.files.bookmarks.app-scope</key>
 	<true/>
 	<!-- The Accessibility API, which scroll capture (auto-scroll) and element snapping use
-	     after the user grants the Accessibility permission. -->
+	     after the user grants the permission. -->
 	<key>com.apple.security.temporary-exception.mach-lookup.global-name</key>
 	<array>
 		<string>com.apple.axserver</string>
