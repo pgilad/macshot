@@ -1,4 +1,4 @@
-# macshot builds with Xcode 27 or its Command Line Tools.
+# macshot builds with Xcode 27.3 or its Command Line Tools.
 # Common tasks: make install, make test, make self-test, make lint, make app.
 
 SWIFT ?= swift

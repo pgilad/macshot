@@ -24,7 +24,7 @@ macshot freezes the screen, lets you select an area, window or display, and give
 
 ## Install
 
-Requires macOS 27.0 or later on Apple silicon. To build from source, use the Xcode 27 Command Line Tools or Xcode 27 or later, with Swift 6.4 or later and a macOS 27 SDK.
+Requires macOS 27.3 or later on Apple silicon. To build from source, use the Xcode 27.3 Command Line Tools or Xcode 27.3 or later, with Swift 6.4 or later and a macOS 27.3 SDK.
 
 ```fish
 git clone https://github.com/pgilad/macshot.git

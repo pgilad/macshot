@@ -13,7 +13,7 @@ let swiftSettings: [SwiftSetting] = [
 
 let package = Package(
   name: "macshot",
-  platforms: [.macOS(.v27)],
+  platforms: [.macOS("27.3")],
   products: [
     .executable(name: "macshot", targets: ["macshot"])
   ],

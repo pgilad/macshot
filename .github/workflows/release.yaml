@@ -21,7 +21,7 @@ jobs:
       attestations: write # store the build provenance
     env:
       # A fixed Xcode, so a runner image update cannot change the compiler.
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
       SWIFT_FLAGS: -Xswiftc -warnings-as-errors
     steps:
       # Pinned to a commit, not a movable tag.
