@@ -1,10 +1,11 @@
 # Privacy
 
-macshot runs only on your Mac. It collects nothing and sends nothing.
+macshot runs only on your Mac. It collects nothing, and it sends nothing about you or your captures.
 
 ## Network
 
-- The app has no network entitlement. The App Sandbox blocks every outgoing connection, so a capture cannot leave the Mac through macshot, even through a bug.
+- The only network request is the update check: once a day, and when you choose **Check for Updates…**, macshot asks the GitHub API for the latest release. GitHub can see your IP address, as with every web request. To turn off the daily check, go to **Settings → About**.
+- The App Sandbox allows outgoing connections, because the update check needs them. macshot has no code that uploads a capture.
 - There is no telemetry, no crash reporting, no auto-updater and no upload service.
 - The app links only Apple frameworks.
 - **AI Search** in the OCR window opens your browser with a Google search for the recognized text. This happens only when you click it.
