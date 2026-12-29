@@ -18,7 +18,7 @@ TEST_FLAGS := $(if $(wildcard $(TESTING_PLUGINS)),-Xswiftc -plugin-path -Xswiftc
 # SwiftLint needs SourceKit. Without Xcode, it must look in the Command Line Tools.
 LINT_ENV := $(if $(findstring CommandLineTools,$(shell xcode-select -p)),TOOLCHAIN_DIR=$(shell xcode-select -p),)
 
-.PHONY: build app dist install test perf lint lint-baseline self-test snapshots readme-images run clean signing-identity
+.PHONY: build app dist install build-tests test perf lint lint-baseline self-test snapshots readme-images run clean signing-identity
 
 build: ## Debug build
 	$(SWIFT) build $(SWIFT_FLAGS)
@@ -36,6 +36,9 @@ install: app ## Build, then replace the app in /Applications and start it
 	rm -rf "$(INSTALL_DIR)/macshot.app"
 	cp -R "$(APP_DIR)" "$(INSTALL_DIR)/macshot.app"
 	open "$(INSTALL_DIR)/macshot.app"
+
+build-tests: ## Build the unit tests, but do not run them
+	$(SWIFT) build --build-tests $(SWIFT_FLAGS) $(TEST_FLAGS)
 
 test: ## Unit tests, one at a time: they share UserDefaults and the pasteboard
 	$(SWIFT) test --no-parallel $(SWIFT_FLAGS) $(TEST_FLAGS)

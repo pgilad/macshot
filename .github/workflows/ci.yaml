@@ -35,11 +35,26 @@ jobs:
           unzip -q "$RUNNER_TEMP/swiftlint.zip" -d "$RUNNER_TEMP/swiftlint"
           echo "$RUNNER_TEMP/swiftlint" >> "$GITHUB_PATH"
       - run: make lint
+      - run: make build-tests
+      # The tests load the app, so they need the macOS version that the app needs.
+      # The runner can have an older one (actions/runner-images#15597).
+      - name: Check the macOS version for the tests
+        id: macos
+        run: |
+          MINIMUM=$(plutil -extract LSMinimumSystemVersion raw Resources/Info.plist)
+          CURRENT=$(sw_vers -productVersion)
+          if [ "$(printf '%s\n' "$MINIMUM" "$CURRENT" | sort -V | head -n 1)" = "$MINIMUM" ]; then
+            echo "supported=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Did not run the tests and the self-test. They need macOS $MINIMUM, and the runner has $CURRENT."
+          fi
       - run: make test
+        if: steps.macos.outputs.supported == 'true'
         env:
           # Vision cannot compile its accurate text recognition model on this runner.
           MACSHOT_SKIP_ACCURATE_OCR: '1'
       - run: make self-test
+        if: steps.macos.outputs.supported == 'true'
       - run: make dist
       # The app and the tests write errors to the unified log, not to the terminal.
       - name: Show the app log

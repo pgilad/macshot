@@ -13,12 +13,11 @@ enum Permissions {
     /// access to at least one app. `prompt` shows the system dialog when access is missing.
     @discardableResult
     static func canControl(_ app: NSRunningApplication?, prompt: Bool = false) -> Bool {
-        // The values of kAXTrustedCheckOptionPrompt and kAXTrustedCheckOptionTargetBundleIdentifier.
-        // The first global is mutable shared state to Swift 6. The second is new in macOS 27.3,
-        // and the tests could then not load on the CI runner, which has an older macOS.
+        // The value of kAXTrustedCheckOptionPrompt. The imported C global is
+        // mutable shared state to Swift 6.
         var options: [String: Any] = ["AXTrustedCheckOptionPrompt": prompt]
         if let bundleID = app?.bundleIdentifier {
-            options["AXTrustedCheckOptionTargetBundleIdentifier"] = bundleID
+            options[kAXTrustedCheckOptionTargetBundleIdentifier as String] = bundleID
         }
         return AXIsProcessTrustedWithOptions(options as CFDictionary)
     }
